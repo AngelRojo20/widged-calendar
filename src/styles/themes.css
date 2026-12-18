@@ -1,0 +1,127 @@
+:root,
+[data-theme='rose-gold'] {
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Poppins', 'Segoe UI', sans-serif;
+
+  --bg-rgb: 253 248 244;
+  --surface-rgb: 255 255 255;
+  --surface-soft-rgb: 249 238 232;
+  --popover-rgb: 255 252 250;
+
+  --text-primary: #463230;
+  --text-secondary: #866B68;
+  --text-muted: #AD9390;
+  --text-on-accent: #FFFFFF;
+
+  --accent-primary: #C97E76;
+  --accent-primary-hover: #B86B63;
+  --accent-soft: rgba(201, 126, 118, 0.16);
+  --accent-ring: rgba(201, 126, 118, 0.35);
+
+  --dot-meeting: #C97E76;
+  --dot-task: #D79C63;
+  --badge-meeting-bg: rgba(201, 126, 118, 0.16);
+  --badge-meeting-text: #9E524A;
+  --badge-task-bg: rgba(215, 156, 99, 0.18);
+  --badge-task-text: #946233;
+
+  --border-subtle: rgba(196, 149, 140, 0.28);
+  --border-strong: rgba(196, 149, 140, 0.48);
+  --shadow-widget: 0 10px 26px rgba(92, 54, 49, 0.18), 0 2px 6px rgba(92, 54, 49, 0.08);
+  --shadow-popover: 0 12px 28px rgba(70, 50, 48, 0.16);
+  --danger-text: #B94A48;
+  --danger-bg: rgba(185, 74, 72, 0.12);
+}
+
+[data-theme='lavender'] {
+  --bg-rgb: 246 243 252;
+  --surface-rgb: 254 253 255;
+  --surface-soft-rgb: 237 231 249;
+  --popover-rgb: 253 251 255;
+
+  --text-primary: #342B4B;
+  --text-secondary: #746992;
+  --text-muted: #9E94B8;
+  --text-on-accent: #FFFFFF;
+
+  --accent-primary: #866CC2;
+  --accent-primary-hover: #7357B3;
+  --accent-soft: rgba(134, 108, 194, 0.16);
+  --accent-ring: rgba(134, 108, 194, 0.36);
+
+  --dot-meeting: #866CC2;
+  --dot-task: #C47BA8;
+  --badge-meeting-bg: rgba(134, 108, 194, 0.15);
+  --badge-meeting-text: #5E439C;
+  --badge-task-bg: rgba(196, 123, 168, 0.18);
+  --badge-task-text: #8F4773;
+
+  --border-subtle: rgba(155, 137, 204, 0.28);
+  --border-strong: rgba(155, 137, 204, 0.5);
+  --shadow-widget: 0 10px 26px rgba(62, 46, 102, 0.18), 0 2px 6px rgba(62, 46, 102, 0.08);
+  --shadow-popover: 0 12px 28px rgba(52, 43, 75, 0.16);
+  --danger-text: #B5486A;
+  --danger-bg: rgba(181, 72, 106, 0.12);
+}
+
+[data-theme='boho-terracotta'] {
+  --bg-rgb: 247 240 232;
+  --surface-rgb: 253 249 244;
+  --surface-soft-rgb: 238 228 216;
+  --popover-rgb: 252 248 242;
+
+  --text-primary: #3E2E26;
+  --text-secondary: #7E695E;
+  --text-muted: #A69388;
+  --text-on-accent: #FFFFFF;
+
+  --accent-primary: #C26D53;
+  --accent-primary-hover: #AE5A40;
+  --accent-soft: rgba(194, 109, 83, 0.16);
+  --accent-ring: rgba(194, 109, 83, 0.35);
+
+  --dot-meeting: #C26D53;
+  --dot-task: #6D8A70;
+  --badge-meeting-bg: rgba(194, 109, 83, 0.16);
+  --badge-meeting-text: #944A34;
+  --badge-task-bg: rgba(109, 138, 112, 0.18);
+  --badge-task-text: #47634A;
+
+  --border-subtle: rgba(173, 141, 120, 0.3);
+  --border-strong: rgba(173, 141, 120, 0.52);
+  --shadow-widget: 0 10px 26px rgba(74, 48, 34, 0.18), 0 2px 6px rgba(74, 48, 34, 0.09);
+  --shadow-popover: 0 12px 28px rgba(62, 46, 38, 0.18);
+  --danger-text: #B04238;
+  --danger-bg: rgba(176, 66, 56, 0.12);
+}
+
+[data-theme='plum-night'] {
+  --bg-rgb: 31 18 30;
+  --surface-rgb: 47 28 45;
+  --surface-soft-rgb: 63 39 60;
+  --popover-rgb: 43 25 42;
+
+  --text-primary: #F7E7EF;
+  --text-secondary: #C5A7B8;
+  --text-muted: #937688;
+  --text-on-accent: #22121F;
+
+  --accent-primary: #E2B974;
+  --accent-primary-hover: #ECC788;
+  --accent-soft: rgba(226, 185, 116, 0.18);
+  --accent-ring: rgba(226, 185, 116, 0.42);
+
+  --dot-meeting: #E2B974;
+  --dot-task: #DF93B5;
+  --badge-meeting-bg: rgba(226, 185, 116, 0.18);
+  --badge-meeting-text: #F0CFA0;
+  --badge-task-bg: rgba(223, 147, 181, 0.2);
+  --badge-task-text: #F2B5D0;
+
+  --border-subtle: rgba(226, 185, 116, 0.2);
+  --border-strong: rgba(226, 185, 116, 0.38);
+  --shadow-widget: 0 12px 28px rgba(8, 3, 9, 0.52), 0 2px 8px rgba(8, 3, 9, 0.32);
+  --shadow-popover: 0 14px 32px rgba(5, 2, 6, 0.6);
+  --danger-text: #F28B95;
+  --danger-bg: rgba(242, 139, 149, 0.15);
+}
