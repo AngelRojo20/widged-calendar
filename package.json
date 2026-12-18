@@ -1,6 +1,6 @@
 {
   "name": "widged-calendar",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Widget de escritorio personalizable de calendario y pendientes para Windows",
   "type": "module",

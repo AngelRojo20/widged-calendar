@@ -1,6 +1,6 @@
 [package]
 name = "widged-calendar"
-version = "1.0.0"
+version = "1.0.1"
 description = "Widget de escritorio personalizable de calendario y pendientes para Windows"
 authors = ["Lumina"]
 edition = "2021"
@@ -20,3 +20,14 @@ tauri-plugin-process = "2"
 tauri-plugin-updater = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
