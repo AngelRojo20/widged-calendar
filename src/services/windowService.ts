@@ -30,12 +30,28 @@ export async function minimizeWidgetWindow(): Promise<void> {
   await getCurrentWindow().minimize();
 }
 
-export async function closeWidgetWindow(): Promise<void> {
+export async function syncMinimizeToTrayPreference(
+  enabled: boolean,
+): Promise<void> {
   if (!isTauriRuntime()) {
     return;
   }
-  const { getCurrentWindow } = await import('@tauri-apps/api/window');
-  await getCurrentWindow().close();
+  const { invoke } = await import('@tauri-apps/api/core');
+  await invoke('set_minimize_to_tray', { enabled });
+}
+
+export async function closeWidgetWindow(
+  minimizeToTray: boolean = false,
+): Promise<void> {
+  if (!isTauriRuntime()) {
+    return;
+  }
+  const { invoke } = await import('@tauri-apps/api/core');
+  if (minimizeToTray) {
+    await invoke('hide_widget_to_tray');
+    return;
+  }
+  await invoke('quit_app');
 }
 
 export async function readWindowPosition(): Promise<WindowPosition | null> {

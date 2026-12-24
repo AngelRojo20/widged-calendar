@@ -1,8 +1,13 @@
 import { useState } from 'react';
 import { EVENT_TYPES, EVENT_TYPE_LABELS } from '../constants/events';
-import type { CalendarEvent } from '../types/widget';
+import type { CalendarEvent, NotificationPreferences } from '../types/widget';
 import { formatSelectedDateHeading } from '../utils/date';
 import {
+  formatReminderSummary,
+  resolveEffectiveReminderRule,
+} from '../utils/notifications';
+import {
+  BellIcon,
   CalendarClockIcon,
   CheckIcon,
   EditIcon,
@@ -13,6 +18,7 @@ import {
 interface AgendaPanelProps {
   selectedDateKey: string;
   events: readonly CalendarEvent[];
+  notificationPreferences: NotificationPreferences;
   onAddClick: () => void;
   onEditClick: (event: CalendarEvent) => void;
   onToggleComplete: (eventId: string) => void;
@@ -40,6 +46,7 @@ function buildDaySummary(events: readonly CalendarEvent[]): string {
 export function AgendaPanel({
   selectedDateKey,
   events,
+  notificationPreferences,
   onAddClick,
   onEditClick,
   onToggleComplete,
@@ -77,6 +84,13 @@ export function AgendaPanel({
           {events.map((item) => {
             const isTask = item.type === EVENT_TYPES.TASK;
             const isConfirming = confirmingDeleteId === item.id;
+            const effectiveReminder = resolveEffectiveReminderRule(
+              item,
+              notificationPreferences,
+            );
+            const reminderTitle = effectiveReminder
+              ? formatReminderSummary(effectiveReminder, item.time.length > 0)
+              : '';
 
             return (
               <article
@@ -111,6 +125,16 @@ export function AgendaPanel({
                       {EVENT_TYPE_LABELS[item.type]}
                     </span>
                     {item.time && <span className="event-time">{item.time}</span>}
+                    {effectiveReminder && (
+                      <span
+                        className="event-reminder-badge"
+                        title={reminderTitle}
+                        aria-label={reminderTitle}
+                      >
+                        <BellIcon width="10" height="10" />
+                        <span>{effectiveReminder.items.length}</span>
+                      </span>
+                    )}
                   </div>
                   <p className="event-title">{item.title}</p>
                   {item.notes && <p className="event-notes">{item.notes}</p>}

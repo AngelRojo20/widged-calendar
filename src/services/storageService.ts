@@ -11,7 +11,12 @@ import type {
   WidgetData,
   WindowPosition,
 } from '../types/widget';
-import { clampOpacity, normalizeThemeId } from '../utils/validation';
+import {
+  clampOpacity,
+  normalizeThemeId,
+  sanitizeNotificationPreferences,
+  sanitizeReminderRule,
+} from '../utils/validation';
 
 declare global {
   interface Window {
@@ -74,6 +79,7 @@ function sanitizeEvent(raw: unknown): CalendarEvent | null {
       typeof candidate.createdAt === 'string'
         ? candidate.createdAt
         : new Date().toISOString(),
+    reminder: sanitizeReminderRule(candidate.reminder),
   };
 }
 
@@ -109,6 +115,7 @@ export function parseWidgetData(rawJson: string): WidgetData {
           ? rawPrefs.autoStart
           : DEFAULT_AUTO_START,
       windowPosition: sanitizePosition(rawPrefs.windowPosition),
+      notifications: sanitizeNotificationPreferences(rawPrefs.notifications),
     },
   };
 }

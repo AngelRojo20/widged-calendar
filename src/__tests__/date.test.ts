@@ -45,6 +45,7 @@ describe('date utilities', () => {
         notes: '',
         completed: true,
         createdAt: '2026-12-18T08:00:00Z',
+        reminder: null,
       },
       {
         id: '2',
@@ -55,6 +56,7 @@ describe('date utilities', () => {
         notes: '',
         completed: false,
         createdAt: '2026-12-18T08:01:00Z',
+        reminder: null,
       },
       {
         id: '3',
@@ -65,6 +67,7 @@ describe('date utilities', () => {
         notes: '',
         completed: false,
         createdAt: '2026-12-18T08:02:00Z',
+        reminder: null,
       },
       {
         id: '4',
@@ -75,6 +78,7 @@ describe('date utilities', () => {
         notes: '',
         completed: false,
         createdAt: '2026-12-18T08:03:00Z',
+        reminder: null,
       },
     ];
 

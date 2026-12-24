@@ -125,4 +125,95 @@ describe('Lumina Calendar Widget App', () => {
     await user.click(screen.getByRole('button', { name: 'Hoy' }));
     expect(heading.textContent).toBe(initialMonthText);
   });
+
+  it('configures global notifications and custom per-activity reminders with live preview', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+
+    // Abre el popover de notificaciones y envía un aviso de prueba
+    await user.click(
+      screen.getByRole('button', { name: 'Configurar notificaciones' }),
+    );
+    const traySwitch = screen.getByRole('switch', {
+      name: 'Seguir en bandeja al cerrar',
+    });
+    expect(traySwitch).toHaveAttribute('aria-checked', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'Probar' }));
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Notificación de prueba: tus recordatorios están listos/i),
+      ).toBeInTheDocument();
+    });
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    await user.click(
+      screen.getByRole('button', { name: 'Cerrar ajustes de notificaciones' }),
+    );
+
+    // Crea una reunión con 3 avisos individuales: 1 día antes, 30 min antes y hora exacta
+    await user.click(screen.getByRole('button', { name: /Nuevo/i }));
+    await user.click(screen.getByRole('button', { name: 'Reunión' }));
+    await user.type(screen.getByLabelText('Título'), 'Llamada con cliente');
+    fireEvent.change(screen.getByLabelText(/Hora/i), {
+      target: { value: '15:00' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Personalizar' }));
+    await user.click(screen.getByRole('button', { name: '3 avisos' }));
+
+    fireEvent.change(screen.getByLabelText('Periodo aviso 1'), {
+      target: { value: 'days' },
+    });
+    fireEvent.change(screen.getByLabelText('Valor aviso 1'), {
+      target: { value: '1' },
+    });
+    fireEvent.change(screen.getByLabelText('Periodo aviso 2'), {
+      target: { value: 'minutes' },
+    });
+    fireEvent.change(screen.getByLabelText('Valor aviso 2'), {
+      target: { value: '30' },
+    });
+    fireEvent.change(screen.getByLabelText('Periodo aviso 3'), {
+      target: { value: 'exact' },
+    });
+
+    // Verifica la vista previa en vivo (1 día antes, 14:30 y 15:00)
+    expect(screen.getByText(/14:30 · 15:00/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Agregar' }));
+
+    expect(screen.getByText('Llamada con cliente')).toBeInTheDocument();
+    expect(
+      screen.getByLabelText('1 d · 30 min · hora exacta'),
+    ).toBeInTheDocument();
+
+    // Crea un pendiente sin hora con 3 avisos durante el día
+    await user.click(screen.getByRole('button', { name: /Nuevo/i }));
+    await user.type(screen.getByLabelText('Título'), 'Pagar servicios');
+    await user.click(screen.getByRole('button', { name: 'Personalizar' }));
+    await user.click(screen.getByRole('button', { name: '3 avisos' }));
+    fireEvent.change(screen.getByLabelText('Periodo aviso 1'), {
+      target: { value: 'exact' },
+    });
+    fireEvent.change(screen.getByLabelText('Periodo aviso 2'), {
+      target: { value: 'exact' },
+    });
+    fireEvent.change(screen.getByLabelText('Periodo aviso 3'), {
+      target: { value: 'exact' },
+    });
+    expect(screen.getByText(/08:00 · 14:00 · 20:00/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Agregar' }));
+
+    expect(screen.getByLabelText('3 avisos durante el día')).toBeInTheDocument();
+
+    // Verifica que la regla personalizada persiste al remontar
+    unmount();
+    render(<App />);
+    await waitFor(() => {
+      expect(
+        screen.getByLabelText('1 d · 30 min · hora exacta'),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByLabelText('3 avisos durante el día'),
+      ).toBeInTheDocument();
+    });
+  });
 });

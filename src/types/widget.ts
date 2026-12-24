@@ -1,5 +1,30 @@
 export type EventType = 'meeting' | 'task';
 
+export type ReminderUnit = 'exact' | 'minutes' | 'hours' | 'days';
+
+export interface ReminderEntry {
+  /** Cantidad de tiempo previo; es 0 cuando leadTimeUnit es 'exact' */
+  leadTimeValue: number;
+  leadTimeUnit: ReminderUnit;
+}
+
+export interface ReminderRule {
+  enabled: boolean;
+  /** Entre 1 y 3 avisos configurados de forma independiente */
+  items: ReminderEntry[];
+}
+
+export interface NotificationPreferences {
+  enabled: boolean;
+  defaultRule: ReminderRule;
+  /** Inicio de franja horaria activa (HH:mm) para actividades sin hora */
+  activeWindowStart: string;
+  /** Fin de franja horaria activa (HH:mm) para actividades sin hora */
+  activeWindowEnd: string;
+  /** Ocultar en la bandeja del sistema al pulsar cerrar (X) */
+  minimizeToTrayOnClose: boolean;
+}
+
 export type ThemeId =
   | 'rose-gold'
   | 'lavender'
@@ -17,6 +42,8 @@ export interface CalendarEvent {
   notes: string;
   completed: boolean;
   createdAt: string;
+  /** Regla personalizada para la actividad; null hereda la regla predeterminada */
+  reminder: ReminderRule | null;
 }
 
 export interface EventFormInput {
@@ -24,6 +51,7 @@ export interface EventFormInput {
   time: string;
   type: EventType;
   notes: string;
+  reminder?: ReminderRule | null;
 }
 
 export interface WindowPosition {
@@ -37,6 +65,7 @@ export interface WidgetPreferences {
   isPinned: boolean;
   autoStart: boolean;
   windowPosition: WindowPosition | null;
+  notifications: NotificationPreferences;
 }
 
 export interface WidgetData {

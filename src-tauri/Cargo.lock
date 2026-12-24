@@ -4101,7 +4101,9 @@ dependencies = [
  "tauri-plugin-process",
  "tauri-plugin-updater",
  "webview2-com",
+ "windows",
  "windows-core",
+ "windows-registry",
 ]
 
 [[package]]

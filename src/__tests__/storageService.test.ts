@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  DEFAULT_NOTIFICATION_PREFERENCES,
+  REMINDER_UNITS,
+} from '../constants/notifications';
+import {
   DEFAULT_WIDGET_DATA,
   LOCAL_STORAGE_KEY,
   STORAGE_SCHEMA_VERSION,
@@ -29,6 +33,14 @@ describe('storageService', () => {
           notes: 'Weekly check-in',
           completed: false,
           createdAt: '2026-12-18T08:00:00.000Z',
+          reminder: {
+            enabled: true,
+            items: [
+              { leadTimeValue: 1, leadTimeUnit: REMINDER_UNITS.DAYS },
+              { leadTimeValue: 30, leadTimeUnit: REMINDER_UNITS.MINUTES },
+              { leadTimeValue: 0, leadTimeUnit: REMINDER_UNITS.EXACT },
+            ],
+          },
         },
       ],
       preferences: {
@@ -37,6 +49,11 @@ describe('storageService', () => {
         isPinned: true,
         autoStart: false,
         windowPosition: { x: 120, y: 80 },
+        notifications: {
+          ...DEFAULT_NOTIFICATION_PREFERENCES,
+          activeWindowStart: '09:00',
+          activeWindowEnd: '19:00',
+        },
       },
     };
 
@@ -71,9 +88,13 @@ describe('storageService', () => {
     const parsed = parseWidgetData(raw);
     expect(parsed.events).toHaveLength(1);
     expect(parsed.events[0].time).toBe('');
+    expect(parsed.events[0].reminder).toBeNull();
     expect(parsed.preferences.theme).toBe('rose-gold');
     expect(parsed.preferences.opacity).toBe(45);
     expect(parsed.preferences.isPinned).toBe(true);
     expect(parsed.preferences.autoStart).toBe(true);
+    expect(parsed.preferences.notifications).toEqual(
+      DEFAULT_NOTIFICATION_PREFERENCES,
+    );
   });
 });

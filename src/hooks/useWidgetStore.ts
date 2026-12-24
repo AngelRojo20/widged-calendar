@@ -10,11 +10,15 @@ import {
 import type {
   CalendarEvent,
   EventFormInput,
+  NotificationPreferences,
   ThemeId,
   WidgetData,
   WindowPosition,
 } from '../types/widget';
-import { clampOpacity } from '../utils/validation';
+import {
+  clampOpacity,
+  sanitizeNotificationPreferences,
+} from '../utils/validation';
 
 const POSITION_SAVE_DEBOUNCE_MS = 350;
 
@@ -38,6 +42,9 @@ export interface WidgetStore {
   setOpacity: (opacity: number) => void;
   togglePinned: () => void;
   toggleAutoStart: () => void;
+  updateNotificationPreferences: (
+    updater: (current: NotificationPreferences) => NotificationPreferences,
+  ) => void;
 }
 
 export function useWidgetStore(): WidgetStore {
@@ -160,6 +167,7 @@ export function useWidgetStore(): WidgetStore {
       notes: input.notes,
       completed: false,
       createdAt: new Date().toISOString(),
+      reminder: input.reminder ?? null,
     };
     setData((prev) => ({
       ...prev,
@@ -178,6 +186,8 @@ export function useWidgetStore(): WidgetStore {
               time: input.time,
               type: input.type,
               notes: input.notes,
+              reminder:
+                input.reminder !== undefined ? input.reminder : item.reminder,
             }
           : item,
       ),
@@ -259,6 +269,24 @@ export function useWidgetStore(): WidgetStore {
     });
   }, []);
 
+  const updateNotificationPreferences = useCallback(
+    (updater: (current: NotificationPreferences) => NotificationPreferences) => {
+      setData((prev) => {
+        const nextNotifications = sanitizeNotificationPreferences(
+          updater(prev.preferences.notifications),
+        );
+        return {
+          ...prev,
+          preferences: {
+            ...prev.preferences,
+            notifications: nextNotifications,
+          },
+        };
+      });
+    },
+    [],
+  );
+
   return {
     data,
     isLoaded,
@@ -272,5 +300,6 @@ export function useWidgetStore(): WidgetStore {
     setOpacity,
     togglePinned,
     toggleAutoStart,
+    updateNotificationPreferences,
   };
 }

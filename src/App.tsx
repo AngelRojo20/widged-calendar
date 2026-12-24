@@ -1,16 +1,19 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { AgendaPanel } from './components/AgendaPanel';
 import {
   CalendarMonth,
   type DayIndicatorSummary,
 } from './components/CalendarMonth';
 import { EventModal } from './components/EventModal';
+import { NotificationPopover } from './components/NotificationPopover';
 import { ThemePopover } from './components/ThemePopover';
 import { TitleBar } from './components/TitleBar';
 import { EVENT_TYPES } from './constants/events';
 import { PERCENT_DIVISOR } from './constants/themes';
 import { useAppUpdater } from './hooks/useAppUpdater';
+import { useNotificationScheduler } from './hooks/useNotificationScheduler';
 import { useWidgetStore } from './hooks/useWidgetStore';
+import type { NotificationClickPayload } from './services/notificationService';
 import {
   closeWidgetWindow,
   minimizeWidgetWindow,
@@ -30,6 +33,7 @@ const NEXT_MONTH_DELTA = 1;
 export function App() {
   const {
     data,
+    isLoaded,
     storageNotice,
     clearNotice,
     addEvent,
@@ -40,6 +44,7 @@ export function App() {
     setOpacity,
     togglePinned,
     toggleAutoStart,
+    updateNotificationPreferences,
   } = useWidgetStore();
   const updater = useAppUpdater();
 
@@ -50,8 +55,33 @@ export function App() {
   const [viewMonthIndex, setViewMonthIndex] = useState(initialDate.getMonth());
   const [selectedDateKey, setSelectedDateKey] = useState(todayKey);
   const [isThemeMenuOpen, setIsThemeMenuOpen] = useState(false);
+  const [isNotificationMenuOpen, setIsNotificationMenuOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
+
+  const navigateToDateKey = useCallback((dateKey: string) => {
+    const parsed = parseDateKey(dateKey);
+    if (Number.isNaN(parsed.getTime())) {
+      return;
+    }
+    setViewYear(parsed.getFullYear());
+    setViewMonthIndex(parsed.getMonth());
+    setSelectedDateKey(dateKey);
+  }, []);
+
+  const handleNotificationClick = useCallback(
+    (payload: NotificationClickPayload) => {
+      navigateToDateKey(payload.dateKey);
+    },
+    [navigateToDateKey],
+  );
+
+  const notifications = useNotificationScheduler(
+    data.events,
+    data.preferences.notifications,
+    isLoaded,
+    handleNotificationClick,
+  );
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -59,6 +89,8 @@ export function App() {
         if (isModalOpen) {
           setIsModalOpen(false);
           setEditingEvent(null);
+        } else if (isNotificationMenuOpen) {
+          setIsNotificationMenuOpen(false);
         } else if (isThemeMenuOpen) {
           setIsThemeMenuOpen(false);
         }
@@ -66,7 +98,7 @@ export function App() {
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isModalOpen, isThemeMenuOpen]);
+  }, [isModalOpen, isNotificationMenuOpen, isThemeMenuOpen]);
 
   const calendarCells = useMemo(
     () => buildMonthGrid(viewYear, viewMonthIndex, todayKey),
@@ -120,22 +152,20 @@ export function App() {
   }
 
   function handleGoToToday() {
-    const nowKey = getTodayDateKey();
-    const now = parseDateKey(nowKey);
-    setViewYear(now.getFullYear());
-    setViewMonthIndex(now.getMonth());
-    setSelectedDateKey(nowKey);
+    navigateToDateKey(getTodayDateKey());
   }
 
   function handleOpenCreateModal() {
     setEditingEvent(null);
     setIsThemeMenuOpen(false);
+    setIsNotificationMenuOpen(false);
     setIsModalOpen(true);
   }
 
   function handleOpenEditModal(event: CalendarEvent) {
     setEditingEvent(event);
     setIsThemeMenuOpen(false);
+    setIsNotificationMenuOpen(false);
     setIsModalOpen(true);
   }
 
@@ -163,11 +193,54 @@ export function App() {
         <TitleBar
           isPinned={data.preferences.isPinned}
           isThemeMenuOpen={isThemeMenuOpen}
-          onToggleThemeMenu={() => setIsThemeMenuOpen((prev) => !prev)}
+          isNotificationMenuOpen={isNotificationMenuOpen}
+          notificationsEnabled={data.preferences.notifications.enabled}
+          minimizeToTrayOnClose={
+            data.preferences.notifications.minimizeToTrayOnClose
+          }
+          onToggleNotificationMenu={() => {
+            setIsThemeMenuOpen(false);
+            setIsNotificationMenuOpen((prev) => !prev);
+          }}
+          onToggleThemeMenu={() => {
+            setIsNotificationMenuOpen(false);
+            setIsThemeMenuOpen((prev) => !prev);
+          }}
           onTogglePin={togglePinned}
           onMinimize={() => void minimizeWidgetWindow()}
-          onClose={() => void closeWidgetWindow()}
+          onClose={() =>
+            void closeWidgetWindow(
+              data.preferences.notifications.minimizeToTrayOnClose,
+            )
+          }
         />
+
+        {notifications.activeToast && (
+          <div className="reminder-toast-banner" role="status">
+            <button
+              type="button"
+              className="reminder-toast-content"
+              onClick={() => {
+                navigateToDateKey(notifications.activeToast!.dateKey);
+                notifications.dismissToast();
+              }}
+            >
+              <span className="reminder-toast-title">
+                {notifications.activeToast.title}
+              </span>
+              <span className="reminder-toast-body">
+                {notifications.activeToast.body}
+              </span>
+            </button>
+            <button
+              type="button"
+              className="update-pill-btn"
+              onClick={notifications.dismissToast}
+            >
+              OK
+            </button>
+          </div>
+        )}
 
         {updater.isBannerVisible && (
           <div className="update-banner" role="status">
@@ -208,6 +281,19 @@ export function App() {
           </div>
         )}
 
+        {isNotificationMenuOpen && (
+          <NotificationPopover
+            preferences={data.preferences.notifications}
+            testFeedback={notifications.testFeedback}
+            nativeSchedulingSupported={notifications.nativeSchedulingSupported}
+            onUpdatePreferences={updateNotificationPreferences}
+            onTestNotification={() =>
+              void notifications.sendTestReminder(selectedDateKey)
+            }
+            onClose={() => setIsNotificationMenuOpen(false)}
+          />
+        )}
+
         {isThemeMenuOpen && (
           <ThemePopover
             currentTheme={data.preferences.theme}
@@ -240,6 +326,7 @@ export function App() {
         <AgendaPanel
           selectedDateKey={selectedDateKey}
           events={selectedDayEvents}
+          notificationPreferences={data.preferences.notifications}
           onAddClick={handleOpenCreateModal}
           onEditClick={handleOpenEditModal}
           onToggleComplete={toggleEventCompleted}
@@ -249,7 +336,9 @@ export function App() {
         {isModalOpen && (
           <EventModal
             key={editingEvent?.id ?? 'new-event'}
+            selectedDateKey={selectedDateKey}
             initialEvent={editingEvent}
+            notificationPreferences={data.preferences.notifications}
             onSave={handleSaveEvent}
             onClose={() => {
               setIsModalOpen(false);

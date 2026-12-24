@@ -1,3 +1,4 @@
+import { DEFAULT_NOTIFICATION_PREFERENCES } from './notifications';
 import { DEFAULT_OPACITY_PERCENT, DEFAULT_THEME_ID } from './themes';
 import type { WidgetData } from '../types/widget';
 
@@ -15,5 +16,6 @@ export const DEFAULT_WIDGET_DATA: WidgetData = {
     isPinned: false,
     autoStart: DEFAULT_AUTO_START,
     windowPosition: null,
+    notifications: structuredClone(DEFAULT_NOTIFICATION_PREFERENCES),
   },
 };

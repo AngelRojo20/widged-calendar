@@ -1,8 +1,19 @@
-import { CloseIcon, MinimizeIcon, PaletteIcon, PinIcon } from './Icons';
+import {
+  BellIcon,
+  BellOffIcon,
+  CloseIcon,
+  MinimizeIcon,
+  PaletteIcon,
+  PinIcon,
+} from './Icons';
 
 interface TitleBarProps {
   isPinned: boolean;
   isThemeMenuOpen: boolean;
+  isNotificationMenuOpen: boolean;
+  notificationsEnabled: boolean;
+  minimizeToTrayOnClose: boolean;
+  onToggleNotificationMenu: () => void;
   onToggleThemeMenu: () => void;
   onTogglePin: () => void;
   onMinimize: () => void;
@@ -12,6 +23,10 @@ interface TitleBarProps {
 export function TitleBar({
   isPinned,
   isThemeMenuOpen,
+  isNotificationMenuOpen,
+  notificationsEnabled,
+  minimizeToTrayOnClose,
+  onToggleNotificationMenu,
   onToggleThemeMenu,
   onTogglePin,
   onMinimize,
@@ -25,6 +40,21 @@ export function TitleBar({
       </div>
 
       <div className="window-controls">
+        <button
+          type="button"
+          className={`icon-btn ${isNotificationMenuOpen ? 'is-active' : ''}`}
+          aria-label="Configurar notificaciones"
+          aria-expanded={isNotificationMenuOpen}
+          title={
+            notificationsEnabled
+              ? 'Notificaciones activas'
+              : 'Notificaciones silenciadas'
+          }
+          onClick={onToggleNotificationMenu}
+        >
+          {notificationsEnabled ? <BellIcon /> : <BellOffIcon />}
+        </button>
+
         <button
           type="button"
           className={`icon-btn ${isThemeMenuOpen ? 'is-active' : ''}`}
@@ -61,7 +91,7 @@ export function TitleBar({
           type="button"
           className="icon-btn is-danger"
           aria-label="Cerrar widget"
-          title="Cerrar"
+          title={minimizeToTrayOnClose ? 'Ocultar en bandeja' : 'Cerrar'}
           onClick={onClose}
         >
           <CloseIcon />
